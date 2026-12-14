@@ -1,0 +1,30 @@
+version: 2
+project_name: solidtime-mcp
+
+builds:
+  - main: ./cmd/solidtime-mcp
+    binary: solidtime-mcp
+    env:
+      - CGO_ENABLED=0 # pure HTTP client: static, cross-compiled binaries
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+
+archives:
+  # No version in the name: releases/latest/download/<name> always works.
+  - name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files: [LICENSE, README.md]
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  use: github
+  filters:
+    exclude: ["^docs:", "^test:", "^ci:", "^chore:"]

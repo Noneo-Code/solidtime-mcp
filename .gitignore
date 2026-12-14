@@ -1,0 +1,10 @@
+# Build output
+/solidtime-mcp
+/dist/
+
+# Never commit credentials
+token
+.env
+
+.DS_Store
+coverage.out
