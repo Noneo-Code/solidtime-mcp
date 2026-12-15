@@ -233,6 +233,16 @@ func TestStopTimerEndsTheRunningEntry(t *testing.T) {
 	}
 }
 
+// The API reports a running entry with duration 0, not null.
+func TestActiveTimerShowsElapsedTime(t *testing.T) {
+	f := newFake(t)
+	f.active = obj{"id": "e9", "start": "2026-12-14T07:30:00Z", "end": nil, "duration": 0, "tags": []string{}}
+	entry, _ := call(t, connect(t, f, Options{}), "get_active_timer", nil)["entry"].(map[string]any)
+	if entry["duration_seconds"] != float64(5400) || entry["duration"] != "1h30m" {
+		t.Errorf("entry = %v", entry)
+	}
+}
+
 func TestStopTimerWithoutTimerFails(t *testing.T) {
 	msg := callErr(t, connect(t, newFake(t), Options{}), "stop_timer", nil)
 	if !strings.Contains(msg, "no timer") {

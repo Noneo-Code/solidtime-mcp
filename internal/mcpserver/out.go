@@ -144,11 +144,12 @@ func (s *server) entryOut(e solidtime.TimeEntry, id *identity, l *lookup) EntryO
 	} else {
 		out.Running = true
 	}
+	// The API reports a running entry with duration 0, so compute it from start.
 	switch {
-	case e.Duration != nil:
-		out.DurationSeconds = *e.Duration
 	case out.Running && startErr == nil:
 		out.DurationSeconds = int64(s.now().Sub(start).Seconds())
+	case e.Duration != nil:
+		out.DurationSeconds = *e.Duration
 	}
 	out.Duration = formatDuration(out.DurationSeconds)
 	if e.ProjectID != nil {
